@@ -1,7 +1,7 @@
 # ⚔️ Hajimi-Bench 算法角斗场
 
 [![Version](https://img.shields.io/badge/version-2.6.6-blue.svg)](./package.json)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](./LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D16.0.0-brightgreen.svg)](https://nodejs.org/)
 [![Rating](https://img.shields.io/badge/rating-A--%20%E7%BA%A7-success.svg)](./docs/HAJIMI-BENCH-v1.0.1-BETA-RELEASE.md)
 
@@ -168,7 +168,7 @@ class MyAdapter {
 
 ## 📄 许可证
 
-MIT License © Hajimi Team
+Apache License 2.0 © Hajimi Team
 
 ---
 

@@ -9,7 +9,7 @@
   },
   "keywords": ["diff", "compression", "benchmark", "hajimi", "zstd", "xdelta3", "bsdiff"],
   "author": "Hajimi Team",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "engines": {
     "node": ">=16.0.0"
   }
