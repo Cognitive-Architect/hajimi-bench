@@ -1,0 +1,16 @@
+{
+  "name": "hajimi-code-cli",
+  "version": "2.6.6",
+  "description": "Hajimi-Bench 算法角斗场 - 压缩算法性能对比工具",
+  "main": "src/bench/cli/bench.js",
+  "scripts": {
+    "bench": "node src/bench/cli/bench.js",
+    "test": "node scripts/test-runner.js"
+  },
+  "keywords": ["diff", "compression", "benchmark", "hajimi", "zstd", "xdelta3", "bsdiff"],
+  "author": "Hajimi Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

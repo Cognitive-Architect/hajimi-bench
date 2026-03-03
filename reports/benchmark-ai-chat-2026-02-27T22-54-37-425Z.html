@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hajimi-Bench 算法角斗场报告</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: #eee;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      padding: 40px 0;
+      border-bottom: 2px solid #e94560;
+      margin-bottom: 40px;
+    }
+    h1 {
+      font-size: 2.5em;
+      background: linear-gradient(90deg, #e94560, #ff6b6b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      color: #888;
+      font-size: 1.1em;
+    }
+    .meta {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+    .meta-item {
+      background: rgba(255,255,255,0.05);
+      padding: 10px 20px;
+      border-radius: 8px;
+    }
+    .meta-label { color: #888; font-size: 0.9em; }
+    .meta-value { color: #e94560; font-weight: bold; }
+    
+    /* 冠军卡片 */
+    .winner-card {
+      background: linear-gradient(135deg, #e94560 0%, #ff6b6b 100%);
+      border-radius: 20px;
+      padding: 40px;
+      margin-bottom: 40px;
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      box-shadow: 0 20px 60px rgba(233, 69, 96, 0.3);
+    }
+    .winner-icon {
+      font-size: 4em;
+    }
+    .winner-info h2 {
+      font-size: 2em;
+      margin-bottom: 10px;
+    }
+    .winner-score {
+      font-size: 3em;
+      font-weight: bold;
+    }
+    .winner-details {
+      margin-top: 15px;
+      opacity: 0.9;
+    }
+    
+    /* 排行榜表格 */
+    .ranking-section {
+      background: rgba(255,255,255,0.03);
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 30px;
+    }
+    .section-title {
+      font-size: 1.5em;
+      margin-bottom: 20px;
+      color: #e94560;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 15px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    th {
+      color: #888;
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 0.85em;
+      letter-spacing: 1px;
+    }
+    tr:hover {
+      background: rgba(255,255,255,0.02);
+    }
+    .rank {
+      font-size: 1.5em;
+      font-weight: bold;
+      color: #e94560;
+      width: 60px;
+    }
+    .rank.gold { color: #ffd700; }
+    .rank.silver { color: #c0c0c0; }
+    .rank.bronze { color: #cd7f32; }
+    .algo-name {
+      font-weight: 600;
+      font-size: 1.1em;
+    }
+    .algo-version {
+      color: #888;
+      font-size: 0.85em;
+    }
+    .score {
+      font-size: 1.3em;
+      font-weight: bold;
+      color: #4ecca3;
+    }
+    .score-bar {
+      width: 100px;
+      height: 8px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .score-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4ecca3, #e94560);
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+    
+    /* 指标卡片 */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+    .metric-card {
+      background: rgba(255,255,255,0.03);
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .metric-title {
+      color: #888;
+      font-size: 0.9em;
+      margin-bottom: 10px;
+    }
+    .metric-value {
+      font-size: 1.8em;
+      font-weight: bold;
+      color: #fff;
+    }
+    .metric-unit {
+      color: #888;
+      font-size: 0.9em;
+      margin-left: 5px;
+    }
+    
+    /* 图表容器 */
+    .chart-container {
+      background: rgba(255,255,255,0.03);
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 30px;
+    }
+    .chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      height: 300px;
+      padding: 20px 0;
+      gap: 20px;
+    }
+    .chart-bar-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .chart-bar {
+      width: 100%;
+      max-width: 80px;
+      background: linear-gradient(180deg, #e94560 0%, #ff6b6b 100%);
+      border-radius: 8px 8px 0 0;
+      transition: height 0.5s ease;
+      position: relative;
+    }
+    .chart-bar::after {
+      content: attr(data-value);
+      position: absolute;
+      top: -25px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.85em;
+      color: #e94560;
+      font-weight: bold;
+    }
+    .chart-label {
+      font-size: 0.9em;
+      color: #888;
+      text-align: center;
+    }
+    
+    /* 页脚 */
+    footer {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      margin-top: 40px;
+    }
+    
+    /* 响应式 */
+    @media (max-width: 768px) {
+      h1 { font-size: 1.8em; }
+      .winner-card { flex-direction: column; text-align: center; }
+      .meta { flex-direction: column; align-items: center; }
+      th, td { padding: 10px 5px; font-size: 0.9em; }
+      .score-bar { width: 60px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚔️ Hajimi-Bench 算法角斗场</h1>
+      <p class="subtitle">压缩算法性能对比报告</p>
+      <div class="meta">
+        <div class="meta-item">
+          <div class="meta-label">数据集</div>
+          <div class="meta-value">ai-chat</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">测试时间</div>
+          <div class="meta-value">2/28/2026, 6:54:37 AM</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">参赛算法</div>
+          <div class="meta-value">4</div>
+        </div>
+      </div>
+    </header>
+
+    
+    <div class="winner-card">
+      <div class="winner-icon">🏆</div>
+      <div class="winner-info">
+        <h2>冠军算法</h2>
+        <div class="winner-score">40.44</div>
+        <div class="winner-details">
+          hajimi-diff v2.6.6 | 
+          压缩率: 0.0% | 
+          速度: 0.2 MB/s
+        </div>
+      </div>
+    </div>
+  
+    
+    <div class="chart-container">
+      <h3 class="section-title">📊 综合得分对比</h3>
+      <div class="chart">
+        
+      <div class="chart-bar-wrapper">
+        <div class="chart-bar" style="height: 100.0%" data-value="40.4"></div>
+        <div class="chart-label">hajimi-diff</div>
+      </div>
+    
+      <div class="chart-bar-wrapper">
+        <div class="chart-bar" style="height: 91.0%" data-value="36.8"></div>
+        <div class="chart-label">zstd</div>
+      </div>
+    
+      <div class="chart-bar-wrapper">
+        <div class="chart-bar" style="height: 90.8%" data-value="36.7"></div>
+        <div class="chart-label">xdelta3</div>
+      </div>
+    
+      <div class="chart-bar-wrapper">
+        <div class="chart-bar" style="height: 74.4%" data-value="30.1"></div>
+        <div class="chart-label">bsdiff</div>
+      </div>
+    
+      </div>
+    </div>
+
+    <div class="ranking-section">
+      <h3 class="section-title">🏆 完整排行榜</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>排名</th>
+            <th>算法</th>
+            <th>综合得分</th>
+            <th>压缩率</th>
+            <th>速度</th>
+            <th>内存</th>
+            <th>正确性</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+      <tr>
+        <td class="rank gold">#1</td>
+        <td>
+          <div class="algo-name">hajimi-diff</div>
+          <div class="algo-version">2.6.6</div>
+        </td>
+        <td>
+          <div class="score">40.44</div>
+          <div class="score-bar">
+            <div class="score-bar-fill" style="width: 40.44333333333333%"></div>
+          </div>
+        </td>
+        <td>0.0</td>
+        <td>0.2</td>
+        <td>2.0</td>
+        <td>100</td>
+      </tr>
+    
+      <tr>
+        <td class="rank silver">#2</td>
+        <td>
+          <div class="algo-name">zstd</div>
+          <div class="algo-version">1.5.5</div>
+        </td>
+        <td>
+          <div class="score">36.81</div>
+          <div class="score-bar">
+            <div class="score-bar-fill" style="width: 36.809999999999995%"></div>
+          </div>
+        </td>
+        <td>0.0</td>
+        <td>0.0</td>
+        <td>34.0</td>
+        <td>100</td>
+      </tr>
+    
+      <tr>
+        <td class="rank bronze">#3</td>
+        <td>
+          <div class="algo-name">xdelta3</div>
+          <div class="algo-version">3.1.0</div>
+        </td>
+        <td>
+          <div class="score">36.73</div>
+          <div class="score-bar">
+            <div class="score-bar-fill" style="width: 36.733333333333334%"></div>
+          </div>
+        </td>
+        <td>0.0</td>
+        <td>0.1</td>
+        <td>33.6</td>
+        <td>100</td>
+      </tr>
+    
+      <tr>
+        <td class="rank ">#4</td>
+        <td>
+          <div class="algo-name">bsdiff</div>
+          <div class="algo-version">4.3</div>
+        </td>
+        <td>
+          <div class="score">30.10</div>
+          <div class="score-bar">
+            <div class="score-bar-fill" style="width: 30.099999999999998%"></div>
+          </div>
+        </td>
+        <td>0.0</td>
+        <td>0.1</td>
+        <td>0.4</td>
+        <td>100</td>
+      </tr>
+    
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ranking-section">
+      <h3 class="section-title">📈 详细性能指标</h3>
+      <div class="metrics-grid">
+        
+    <div class="metric-card">
+      <div class="metric-title">hajimi-diff</div>
+      <div style="margin-top: 15px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="color: #888;">原始大小</span>
+          <span>480B</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="color: #888;">Delta大小</span>
+          <span>1.1KB</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="color: #888;">压缩率</span>
+          <span style="color: #4ecca3;">-136.7%</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="color: #888;">吞吐量</span>
+          <span>0.23 MB/s</span>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span style="color: #888;">峰值内存</span>
+          <span>0.04 MB</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="metric-card">
+      <div class="metric-title">zstd</div>
+      <div style="margin-top: 15px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="color: #888;">原始大小</span>
+          <span>480B</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="color: #888;">Delta大小</span>
+          <span>555B</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="color: #888;">压缩率</span>
+          <span style="color: #4ecca3;">-15.6%</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="color: #888;">吞吐量</span>
+          <span>0.01 MB/s</span>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span style="color: #888;">峰值内存</span>
+          <span>0.23 MB</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="metric-card">
+      <div class="metric-title">xdelta3</div>
+      <div style="margin-top: 15px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="color: #888;">原始大小</span>
+          <span>480B</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="color: #888;">Delta大小</span>
+          <span>762B</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="color: #888;">压缩率</span>
+          <span style="color: #4ecca3;">-58.7%</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="color: #888;">吞吐量</span>
+          <span>0.06 MB/s</span>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span style="color: #888;">峰值内存</span>
+          <span>0.00 MB</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="metric-card">
+      <div class="metric-title">bsdiff</div>
+      <div style="margin-top: 15px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="color: #888;">原始大小</span>
+          <span>480B</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="color: #888;">Delta大小</span>
+          <span>586B</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="color: #888;">压缩率</span>
+          <span style="color: #4ecca3;">-22.1%</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="color: #888;">吞吐量</span>
+          <span>0.03 MB/s</span>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span style="color: #888;">峰值内存</span>
+          <span>0.05 MB</span>
+        </div>
+      </div>
+    </div>
+  
+      </div>
+    </div>
+
+    <div class="ranking-section">
+      <h3 class="section-title">⚖️ 评分权重说明</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>维度</th>
+            <th>权重</th>
+            <th>计算方式</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>压缩率</td>
+            <td>30%</td>
+            <td>1 - (delta_size / target_size)</td>
+          </tr>
+          <tr>
+            <td>压缩速度</td>
+            <td>20%</td>
+            <td>MB/s, 100MB/s = 100分</td>
+          </tr>
+          <tr>
+            <td>内存效率</td>
+            <td>20%</td>
+            <td>峰值内存/原始大小, 1x = 100分</td>
+          </tr>
+          <tr>
+            <td>正确性</td>
+            <td>30%</td>
+            <td>SHA256一致性, 必须100%</td>
+          </tr>
+          <tr>
+            <td>上下文加分</td>
+            <td>10%</td>
+            <td>AI场景语义感知算法额外加分</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      <p>Generated by Hajimi-Bench v2.6.6</p>
+      <p style="margin-top: 10px; font-size: 0.9em;">
+        <a href="https://github.com/Cognitive-Architect/hajimi-code-cli" style="color: #e94560;">GitHub</a>
+      </p>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+[
+  {
+    "name": "simple-conversation",
+    "base": "User: Hello, how are you?\nAssistant: I'm doing well, thank you for asking! How can I help you today?\nUser: I need help with my code.\nAssistant: I'd be happy to help. What programming language are you using?\nUser: JavaScript.",
+    "target": "User: Hello, how are you?\nAssistant: I'm doing well, thank you for asking! How can I help you today?\nUser: I need help with my code.\nAssistant: I'd be happy to help. What programming language are you using?\nUser: JavaScript.\nAssistant: Great! What's the issue you're facing?\nUser: I'm having trouble with async/await.\nAssistant: I see. async/await can be tricky at first. The key is understanding that async functions return Promises. Would you like me to explain with an example?"
+  },
+  {
+    "name": "technical-discussion",
+    "base": "User: What is the best way to optimize React performance?\nAssistant: There are several strategies: useMemo, useCallback, React.memo, and code splitting.\nUser: Can you explain useMemo?",
+    "target": "User: What is the best way to optimize React performance?\nAssistant: There are several strategies: useMemo, useCallback, React.memo, and code splitting.\nUser: Can you explain useMemo?\nAssistant: useMemo caches the result of a computation between renders. It's useful when you have expensive calculations that don't need to run on every render.\nUser: And when should I use useCallback?\nAssistant: useCallback is similar but for functions. Use it when passing callbacks to child components that are optimized with React.memo to prevent unnecessary re-renders."
+  },
+  {
+    "name": "debugging-session",
+    "base": "User: I'm getting an error: Cannot read property 'map' of undefined\nAssistant: This usually means you're trying to call .map() on a variable that is undefined. Can you show me the code?\nUser: const items = data.items; return items.map(...);",
+    "target": "User: I'm getting an error: Cannot read property 'map' of undefined\nAssistant: This usually means you're trying to call .map() on a variable that is undefined. Can you show me the code?\nUser: const items = data.items; return items.map(...);\nAssistant: The issue is that `data.items` might be undefined. You should add optional chaining or a default value:\n`const items = data?.items ?? [];`\nUser: That worked! Thanks.\nAssistant: You're welcome! Always remember to handle potentially undefined values in JavaScript."
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "name": "extreme-boundary-v1",
+  "type": "extreme-boundary",
+  "description": "极端边界测试数据集，包含大文件和特殊边界情况",
+  "size": "10GB单文件",
+  "avg_delta_size": "500MB",
+  "source": "合成数据生成",
+  "sha256_checksum": "d4e5f6789012345678901234567890abcdef1234567890abcdef123456a1b2c3",
+  "created": "2026-02-28",
+  "tags": ["extreme", "large-file", "boundary", "stress-test"]
+}

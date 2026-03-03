@@ -1,0 +1,12 @@
+[
+  {
+    "name": "api-docs-v1-to-v2",
+    "base": "# API Documentation\n\n## Authentication\nUse API keys to authenticate requests.\n\n## Endpoints\nGET /api/v1/users\nPOST /api/v1/users",
+    "target": "# API Documentation v2\n\n## Authentication\nUse OAuth 2.0 or API keys to authenticate requests.\nAPI keys should be passed in the Authorization header.\n\n## Endpoints\nGET /api/v2/users\nPOST /api/v2/users\nPUT /api/v2/users/:id\nDELETE /api/v2/users/:id\n\n## Rate Limiting\n100 requests per minute per API key.\n\n## Error Handling\nAll errors follow RFC 7807 Problem Details format."
+  },
+  {
+    "name": "changelog-update",
+    "base": "## Changelog\n\n### v1.0.0\n- Initial release\n- Basic CRUD operations",
+    "target": "## Changelog\n\n### v2.0.0\n- Added OAuth 2.0 support\n- New /api/v2 endpoints\n- Improved error messages\n- BREAKING: Removed deprecated v1 endpoints\n\n### v1.1.0\n- Added pagination support\n- Fixed memory leak in batch operations\n\n### v1.0.0\n- Initial release\n- Basic CRUD operations"
+  }
+]

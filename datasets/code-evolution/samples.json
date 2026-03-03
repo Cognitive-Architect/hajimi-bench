@@ -1,0 +1,17 @@
+[
+  {
+    "name": "function-refactor",
+    "base": "function calculateSum(arr) {\n  var sum = 0;\n  for (var i = 0; i < arr.length; i++) {\n    sum += arr[i];\n  }\n  return sum;\n}",
+    "target": "function calculateSum(arr) {\n  if (!Array.isArray(arr)) {\n    throw new TypeError('Expected an array');\n  }\n  return arr.reduce((sum, val) => sum + val, 0);\n}"
+  },
+  {
+    "name": "add-error-handling",
+    "base": "async function fetchUser(id) {\n  const response = await fetch(\`/api/users/\${id}\`);\n  return response.json();\n}",
+    "target": "async function fetchUser(id) {\n  if (!id || typeof id !== 'string') {\n    throw new Error('Invalid user ID');\n  }\n  try {\n    const response = await fetch(\`/api/users/\${id}\`);\n    if (!response.ok) {\n      throw new Error(\`HTTP error! status: \${response.status}\`);\n    }\n    return await response.json();\n  } catch (error) {\n    console.error('Failed to fetch user:', error);\n    throw error;\n  }\n}"
+  },
+  {
+    "name": "add-typescript-types",
+    "base": "export function processData(data, options) {\n  const merged = { ...defaults, ...options };\n  return data.map(item => transform(item, merged));\n}",
+    "target": "interface Options {\n  normalize?: boolean;\n  filter?: (item: DataItem) => boolean;\n}\n\ninterface DataItem {\n  id: string;\n  value: number;\n}\n\nexport function processData(\n  data: DataItem[],\n  options: Options = {}\n): ProcessedItem[] {\n  const merged = { ...defaults, ...options };\n  return data\n    .filter(options.filter || Boolean)\n    .map(item => transform(item, merged));\n}"
+  }
+]
